@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.0
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
 ARG ACTUAL_VERSION="26.10.0"
 
 # Actual publishes its server to npm with the web client as a dependency, so
