@@ -1,5 +1,5 @@
 ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
-ARG ACTUAL_VERSION="26.10.0"
+ARG ACTUAL_VERSION="26.12.0"
 
 # Actual publishes its server to npm with the web client as a dependency, so
 # the whole application arrives as one install and none of the monorepo build
@@ -31,24 +31,24 @@ COPY patches /patches
 # which is the object files a compiled module leaves next to its binary.
 # hadolint ignore=DL3016
 RUN \
-    apk add --no-cache \
-        build-base=0.5-r4 \
-        nodejs=24.22.3-r0 \
-        npm=11.12.1-r0 \
-        python3=3.14.11-r0 \
-    \
-    && npm install \
-        --no-audit \
-        --no-fund \
-        --no-update-notifier \
-        --omit=dev \
-        "@actual-app/sync-server@${ACTUAL_VERSION}" \
-    \
-    && python3 /patches/runtime-base-path.py \
-        /opt/actual/node_modules/@actual-app/web/build \
-    \
-    && find /opt/actual/node_modules -type d -name obj.target -exec rm -f -r {} + \
-    && find /opt/actual/node_modules -type f -name '*.o' -delete
+  apk add --no-cache \
+  build-base=0.5-r4 \
+  nodejs=24.22.3-r0 \
+  npm=11.12.1-r0 \
+  python3=3.14.11-r0 \
+  \
+  && npm install \
+  --no-audit \
+  --no-fund \
+  --no-update-notifier \
+  --omit=dev \
+  "@actual-app/sync-server@${ACTUAL_VERSION}" \
+  \
+  && python3 /patches/runtime-base-path.py \
+  /opt/actual/node_modules/@actual-app/web/build \
+  \
+  && find /opt/actual/node_modules -type d -name obj.target -exec rm -f -r {} + \
+  && find /opt/actual/node_modules -type f -name '*.o' -delete
 
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
@@ -59,13 +59,13 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # NGINX faces Ingress and the network, and is what writes the base path into
 # the page on the way out. Actual itself only ever listens on loopback.
 RUN \
-    apk add --no-cache \
-        nginx=1.30.8-r2 \
-        nodejs=24.22.3-r0 \
-    \
-    && rm -f -r \
-        /etc/nginx \
-        /tmp/*
+  apk add --no-cache \
+  nginx=1.30.8-r2 \
+  nodejs=24.22.3-r0 \
+  \
+  && rm -f -r \
+  /etc/nginx \
+  /tmp/*
 
 COPY --from=builder /opt/actual /opt/actual
 
@@ -74,7 +74,7 @@ COPY rootfs /
 
 # Health check
 HEALTHCHECK \
-    CMD curl --silent --fail http://127.0.0.1:49000/health || exit 1
+  CMD curl --silent --fail http://127.0.0.1:49000/health || exit 1
 
 # Build arguments
 ARG BUILD_ARCH
@@ -87,20 +87,20 @@ ARG BUILD_VERSION
 
 # Labels
 LABEL \
-    io.hass.name="${BUILD_NAME}" \
-    io.hass.description="${BUILD_DESCRIPTION}" \
-    io.hass.arch="${BUILD_ARCH}" \
-    io.hass.type="addon" \
-    io.hass.version=${BUILD_VERSION} \
-    maintainer="Franck Nijhof <opensource@frenck.dev>" \
-    org.opencontainers.image.title="${BUILD_NAME}" \
-    org.opencontainers.image.description="${BUILD_DESCRIPTION}" \
-    org.opencontainers.image.vendor="Home Assistant Community Apps" \
-    org.opencontainers.image.authors="Franck Nijhof <opensource@frenck.dev>" \
-    org.opencontainers.image.licenses="MIT" \
-    org.opencontainers.image.url="https://frenck.dev/home-assistant-apps" \
-    org.opencontainers.image.source="https://github.com/${BUILD_REPOSITORY}" \
-    org.opencontainers.image.documentation="https://github.com/${BUILD_REPOSITORY}/blob/main/README.md" \
-    org.opencontainers.image.created=${BUILD_DATE} \
-    org.opencontainers.image.revision=${BUILD_REF} \
-    org.opencontainers.image.version=${BUILD_VERSION}
+  io.hass.name="${BUILD_NAME}" \
+  io.hass.description="${BUILD_DESCRIPTION}" \
+  io.hass.arch="${BUILD_ARCH}" \
+  io.hass.type="addon" \
+  io.hass.version=${BUILD_VERSION} \
+  maintainer="Franck Nijhof <opensource@frenck.dev>" \
+  org.opencontainers.image.title="${BUILD_NAME}" \
+  org.opencontainers.image.description="${BUILD_DESCRIPTION}" \
+  org.opencontainers.image.vendor="Home Assistant Community Apps" \
+  org.opencontainers.image.authors="Franck Nijhof <opensource@frenck.dev>" \
+  org.opencontainers.image.licenses="MIT" \
+  org.opencontainers.image.url="https://frenck.dev/home-assistant-apps" \
+  org.opencontainers.image.source="https://github.com/${BUILD_REPOSITORY}" \
+  org.opencontainers.image.documentation="https://github.com/${BUILD_REPOSITORY}/blob/main/README.md" \
+  org.opencontainers.image.created=${BUILD_DATE} \
+  org.opencontainers.image.revision=${BUILD_REF} \
+  org.opencontainers.image.version=${BUILD_VERSION}
