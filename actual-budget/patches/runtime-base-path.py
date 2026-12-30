@@ -331,12 +331,26 @@ def patch_database_worker(path: Path) -> None:
         where=path.name,
     )
 
-    # Where sql.js goes looking for its WebAssembly build.
+    # The storage engine that is to replace the current one seeds itself from
+    # the same files, through a helper of its own.
+    text = substitute(
+        text,
+        r"async function fetchBundled\(url\)\{let response=await fetch\(url\)",
+        (
+            "async function fetchBundled(url){let response=await "
+            "fetch((self.__actualPublicUrl||``)+url)"
+        ),
+        expected=1,
+        where=path.name,
+    )
+
+    # Where both engines go looking for their WebAssembly build: sql.js for the
+    # current one, sqlite-wasm for the one that is to replace it.
     text = substitute(
         text,
         r"\{baseURL=`/`,wasmBinary=",
         "{baseURL=(self.__actualPublicUrl||``)+`/`,wasmBinary=",
-        expected=1,
+        expected=2,
         where=path.name,
     )
 
