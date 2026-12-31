@@ -4,11 +4,14 @@ server {
     include /etc/nginx/includes/server_params.conf;
     include /etc/nginx/includes/proxy_params.conf;
 
+    # Home Assistant compresses for the browser, and would unpack this first.
+    gzip off;
+
     # Actual answers a request for a path it serves a directory from with a
     # redirect that adds a trailing slash. It builds that out of the request,
     # which arrives here with the Ingress path already stripped off.
     absolute_redirect off;
-    proxy_redirect / $http_x_ingress_path/;
+    proxy_redirect / $ingress_prefix/;
 
     # The client is built for the site root, which under Ingress is Home
     # Assistant's rather than Actual's, so every address it resolves from there
@@ -21,7 +24,7 @@ server {
     # build of SQLite and the server the client syncs against all resolve
     # against the base on their own. The megabytes of JavaScript are untouched.
     sub_filter_once on;
-    sub_filter '<base href="/">' '<base href="$http_x_ingress_path/">';
+    sub_filter '<base href="/">' '<base href="$ingress_prefix/">';
 
     location / {
         allow   172.30.32.2;
