@@ -1,5 +1,4 @@
 ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.1.0
-ARG ACTUAL_VERSION="26.12.0"
 
 # Actual publishes its server to npm with the web client as a dependency, so
 # the whole application arrives as one install and none of the monorepo build
@@ -12,7 +11,6 @@ ARG ACTUAL_VERSION="26.12.0"
 # for when one is missing. That toolchain is why this is a stage of its own.
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM} AS builder
-ARG ACTUAL_VERSION
 
 # Set shell
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -26,10 +24,15 @@ WORKDIR /opt/actual
 # can settle them per request.
 COPY patches /patches
 
+# The lock file decides what gets installed, and "npm audit signatures" fails
+# the build when a registry signature or attestation does not check out. Install
+# scripts have to be listed in "allowScripts" in package.json, which are the ones
+# that compile the password hashes when there is no prebuilt binary.
+COPY package.json package-lock.json ./
+
 # Nothing leaves this stage but /opt/actual, so the toolchain is installed and
 # left where it lies; only what ends up inside that directory is worth removing,
 # which is the object files a compiled module leaves next to its binary.
-# hadolint ignore=DL3016
 RUN \
     apk add --no-cache \
         build-base=0.5-r4 \
@@ -37,12 +40,14 @@ RUN \
         npm=12.2.3-r0 \
         python3=3.14.11-r0 \
     \
-    && npm install \
+    && npm ci \
         --no-audit \
         --no-fund \
         --no-update-notifier \
         --omit=dev \
-        "@actual-app/sync-server@${ACTUAL_VERSION}" \
+        --strict-allow-scripts \
+    && npm audit signatures \
+    && node -e "require('argon2'); require('bcrypt')" \
     \
     && python3 /patches/runtime-base-path.py \
         /opt/actual/node_modules/@actual-app/web/build \
