@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "name": "app-actual-budget",
+  "description": "Local-first personal finance and envelope budgeting",
+  "homepage": "https://frenck.dev/home-assistant-apps",
+  "repository": "https://github.com/hassio-addons/app-actual-budget",
+  "license": "MIT",
+  "dependencies": {
+    "@actual-app/sync-server": "26.12.0"
+  },
+  "allowScripts": {
+    "argon2": true,
+    "bcrypt": true
+  }
+}
