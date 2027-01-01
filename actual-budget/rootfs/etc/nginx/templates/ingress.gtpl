@@ -7,12 +7,6 @@ server {
     # Home Assistant compresses for the browser, and would unpack this first.
     gzip off;
 
-    # Actual answers a request for a path it serves a directory from with a
-    # redirect that adds a trailing slash. It builds that out of the request,
-    # which arrives here with the Ingress path already stripped off.
-    absolute_redirect off;
-    proxy_redirect / $ingress_prefix/;
-
     # The client is built for the site root, which under Ingress is Home
     # Assistant's rather than Actual's, so every address it resolves from there
     # would land somewhere Actual never sees. The path it belongs under is
@@ -29,6 +23,13 @@ server {
     location / {
         allow   172.30.32.2;
         deny    all;
+
+        # Actual answers a request for a path it serves a directory from with a
+        # redirect that adds a trailing slash. It builds that out of the
+        # request, which arrives here with the Ingress path already stripped
+        # off.
+        absolute_redirect off;
+        proxy_redirect / $ingress_prefix/;
 
         proxy_pass http://backend;
     }
